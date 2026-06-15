@@ -1,0 +1,467 @@
+
+lab4.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000188  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         00000254  08000188  08000188  00001188  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  080003dc  080003e4  000013e4  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  080003dc  080003dc  000013e4  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  080003dc  080003dc  000013e4  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  080003dc  080003e4  000013e4  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  080003dc  080003dc  000013dc  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  080003e0  080003e0  000013e0  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000000  20000000  20000000  000013e4  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .ccmram       00000000  10000000  10000000  000013e4  2**0
+                  CONTENTS
+ 10 .bss          00000020  20000000  20000000  00002000  2**2
+                  ALLOC
+ 11 ._user_heap_stack 00000600  20000020  20000020  00002000  2**0
+                  ALLOC
+ 12 .ARM.attributes 0000002a  00000000  00000000  000013e4  2**0
+                  CONTENTS, READONLY
+ 13 .debug_info   00000118  00000000  00000000  0000140e  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_abbrev 000000c8  00000000  00000000  00001526  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_aranges 00000060  00000000  00000000  000015f0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_rnglists 0000003f  00000000  00000000  00001650  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_macro  00000ff4  00000000  00000000  0000168f  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_line   000004af  00000000  00000000  00002683  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .debug_str    00003f4f  00000000  00000000  00002b32  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 20 .comment      00000043  00000000  00000000  00006a81  2**0
+                  CONTENTS, READONLY
+ 21 .debug_frame  000000ac  00000000  00000000  00006ac4  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_line_str 0000005d  00000000  00000000  00006b70  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000188 <__do_global_dtors_aux>:
+ 8000188:	b510      	push	{r4, lr}
+ 800018a:	4c05      	ldr	r4, [pc, #20]	@ (80001a0 <__do_global_dtors_aux+0x18>)
+ 800018c:	7823      	ldrb	r3, [r4, #0]
+ 800018e:	b933      	cbnz	r3, 800019e <__do_global_dtors_aux+0x16>
+ 8000190:	4b04      	ldr	r3, [pc, #16]	@ (80001a4 <__do_global_dtors_aux+0x1c>)
+ 8000192:	b113      	cbz	r3, 800019a <__do_global_dtors_aux+0x12>
+ 8000194:	4804      	ldr	r0, [pc, #16]	@ (80001a8 <__do_global_dtors_aux+0x20>)
+ 8000196:	f3af 8000 	nop.w
+ 800019a:	2301      	movs	r3, #1
+ 800019c:	7023      	strb	r3, [r4, #0]
+ 800019e:	bd10      	pop	{r4, pc}
+ 80001a0:	20000000 	.word	0x20000000
+ 80001a4:	00000000 	.word	0x00000000
+ 80001a8:	080003c4 	.word	0x080003c4
+
+080001ac <frame_dummy>:
+ 80001ac:	b508      	push	{r3, lr}
+ 80001ae:	4b03      	ldr	r3, [pc, #12]	@ (80001bc <frame_dummy+0x10>)
+ 80001b0:	b11b      	cbz	r3, 80001ba <frame_dummy+0xe>
+ 80001b2:	4903      	ldr	r1, [pc, #12]	@ (80001c0 <frame_dummy+0x14>)
+ 80001b4:	4803      	ldr	r0, [pc, #12]	@ (80001c4 <frame_dummy+0x18>)
+ 80001b6:	f3af 8000 	nop.w
+ 80001ba:	bd08      	pop	{r3, pc}
+ 80001bc:	00000000 	.word	0x00000000
+ 80001c0:	20000004 	.word	0x20000004
+ 80001c4:	080003c4 	.word	0x080003c4
+
+080001c8 <leds_off>:
+// Номер поточного кроку
+volatile uint32_t led_step = 0;
+
+// Вимкнення всіх світлодіодів
+void leds_off(void)
+{
+ 80001c8:	b480      	push	{r7}
+ 80001ca:	af00      	add	r7, sp, #0
+    GPIO_BSRR(GPIOD_BASE) = (LED_GREEN | LED_ORANGE | LED_RED | LED_BLUE) << 16;
+ 80001cc:	4b03      	ldr	r3, [pc, #12]	@ (80001dc <leds_off+0x14>)
+ 80001ce:	f04f 4270 	mov.w	r2, #4026531840	@ 0xf0000000
+ 80001d2:	601a      	str	r2, [r3, #0]
+}
+ 80001d4:	bf00      	nop
+ 80001d6:	46bd      	mov	sp, r7
+ 80001d8:	bc80      	pop	{r7}
+ 80001da:	4770      	bx	lr
+ 80001dc:	40020c18 	.word	0x40020c18
+
+080001e0 <show_leds>:
+
+// Відображення стану світлодіодів за Варіантом №2 (накопичення)
+void show_leds(void)
+{
+ 80001e0:	b580      	push	{r7, lr}
+ 80001e2:	af00      	add	r7, sp, #0
+    if (led_step == 0) {
+ 80001e4:	4b13      	ldr	r3, [pc, #76]	@ (8000234 <show_leds+0x54>)
+ 80001e6:	681b      	ldr	r3, [r3, #0]
+ 80001e8:	2b00      	cmp	r3, #0
+ 80001ea:	d101      	bne.n	80001f0 <show_leds+0x10>
+        leds_off(); // Стан 0: все вимкнено
+ 80001ec:	f7ff ffec 	bl	80001c8 <leds_off>
+    }
+    if (led_step >= 1) {
+ 80001f0:	4b10      	ldr	r3, [pc, #64]	@ (8000234 <show_leds+0x54>)
+ 80001f2:	681b      	ldr	r3, [r3, #0]
+ 80001f4:	2b00      	cmp	r3, #0
+ 80001f6:	d003      	beq.n	8000200 <show_leds+0x20>
+        GPIO_BSRR(GPIOD_BASE) = LED_GREEN;  // Крок 1: горить зелений
+ 80001f8:	4b0f      	ldr	r3, [pc, #60]	@ (8000238 <show_leds+0x58>)
+ 80001fa:	f44f 5280 	mov.w	r2, #4096	@ 0x1000
+ 80001fe:	601a      	str	r2, [r3, #0]
+    }
+    if (led_step >= 2) {
+ 8000200:	4b0c      	ldr	r3, [pc, #48]	@ (8000234 <show_leds+0x54>)
+ 8000202:	681b      	ldr	r3, [r3, #0]
+ 8000204:	2b01      	cmp	r3, #1
+ 8000206:	d903      	bls.n	8000210 <show_leds+0x30>
+        GPIO_BSRR(GPIOD_BASE) = LED_ORANGE; // Крок 2: додається помаранчевий
+ 8000208:	4b0b      	ldr	r3, [pc, #44]	@ (8000238 <show_leds+0x58>)
+ 800020a:	f44f 5200 	mov.w	r2, #8192	@ 0x2000
+ 800020e:	601a      	str	r2, [r3, #0]
+    }
+    if (led_step >= 3) {
+ 8000210:	4b08      	ldr	r3, [pc, #32]	@ (8000234 <show_leds+0x54>)
+ 8000212:	681b      	ldr	r3, [r3, #0]
+ 8000214:	2b02      	cmp	r3, #2
+ 8000216:	d903      	bls.n	8000220 <show_leds+0x40>
+        GPIO_BSRR(GPIOD_BASE) = LED_RED;    // Крок 3: додається червоний
+ 8000218:	4b07      	ldr	r3, [pc, #28]	@ (8000238 <show_leds+0x58>)
+ 800021a:	f44f 4280 	mov.w	r2, #16384	@ 0x4000
+ 800021e:	601a      	str	r2, [r3, #0]
+    }
+    if (led_step >= 4) {
+ 8000220:	4b04      	ldr	r3, [pc, #16]	@ (8000234 <show_leds+0x54>)
+ 8000222:	681b      	ldr	r3, [r3, #0]
+ 8000224:	2b03      	cmp	r3, #3
+ 8000226:	d903      	bls.n	8000230 <show_leds+0x50>
+        GPIO_BSRR(GPIOD_BASE) = LED_BLUE;   // Крок 4: додається синій (горять усі 4)
+ 8000228:	4b03      	ldr	r3, [pc, #12]	@ (8000238 <show_leds+0x58>)
+ 800022a:	f44f 4200 	mov.w	r2, #32768	@ 0x8000
+ 800022e:	601a      	str	r2, [r3, #0]
+    }
+}
+ 8000230:	bf00      	nop
+ 8000232:	bd80      	pop	{r7, pc}
+ 8000234:	2000001c 	.word	0x2000001c
+ 8000238:	40020c18 	.word	0x40020c18
+
+0800023c <EXTI0_IRQHandler>:
+
+// Обробник переривання кнопки PA0 (назва має бути копією з таблиці векторів)
+void EXTI0_IRQHandler(void)
+{
+ 800023c:	b580      	push	{r7, lr}
+ 800023e:	af00      	add	r7, sp, #0
+    // Перевірка прапорця переривання лінії EXTI0
+    if (EXTI_PR & 1U)
+ 8000240:	4b0c      	ldr	r3, [pc, #48]	@ (8000274 <EXTI0_IRQHandler+0x38>)
+ 8000242:	681b      	ldr	r3, [r3, #0]
+ 8000244:	f003 0301 	and.w	r3, r3, #1
+ 8000248:	2b00      	cmp	r3, #0
+ 800024a:	d010      	beq.n	800026e <EXTI0_IRQHandler+0x32>
+    {
+        EXTI_PR = 1U; // Скидання прапорця (запис 1 очищує його)
+ 800024c:	4b09      	ldr	r3, [pc, #36]	@ (8000274 <EXTI0_IRQHandler+0x38>)
+ 800024e:	2201      	movs	r2, #1
+ 8000250:	601a      	str	r2, [r3, #0]
+        led_step++;   // Переходимо до наступного кроку
+ 8000252:	4b09      	ldr	r3, [pc, #36]	@ (8000278 <EXTI0_IRQHandler+0x3c>)
+ 8000254:	681b      	ldr	r3, [r3, #0]
+ 8000256:	3301      	adds	r3, #1
+ 8000258:	4a07      	ldr	r2, [pc, #28]	@ (8000278 <EXTI0_IRQHandler+0x3c>)
+ 800025a:	6013      	str	r3, [r2, #0]
+
+        if (led_step > 4)
+ 800025c:	4b06      	ldr	r3, [pc, #24]	@ (8000278 <EXTI0_IRQHandler+0x3c>)
+ 800025e:	681b      	ldr	r3, [r3, #0]
+ 8000260:	2b04      	cmp	r3, #4
+ 8000262:	d902      	bls.n	800026a <EXTI0_IRQHandler+0x2e>
+        {
+            led_step = 0; // Після 4 кроку (усі горять) на 5-те натискання все гасне
+ 8000264:	4b04      	ldr	r3, [pc, #16]	@ (8000278 <EXTI0_IRQHandler+0x3c>)
+ 8000266:	2200      	movs	r2, #0
+ 8000268:	601a      	str	r2, [r3, #0]
+        }
+
+        show_leds();  // Оновлюємо діоди
+ 800026a:	f7ff ffb9 	bl	80001e0 <show_leds>
+    }
+}
+ 800026e:	bf00      	nop
+ 8000270:	bd80      	pop	{r7, pc}
+ 8000272:	bf00      	nop
+ 8000274:	40013c14 	.word	0x40013c14
+ 8000278:	2000001c 	.word	0x2000001c
+
+0800027c <main>:
+
+int main(void)
+{
+ 800027c:	b580      	push	{r7, lr}
+ 800027e:	af00      	add	r7, sp, #0
+    // Увімкнення тактування портів GPIOA (кнопка), GPIOD (діоди) та системного блоку SYSCFG
+    RCC_AHB1ENR |= (1U << 0) | (1U << 3);
+ 8000280:	4b1f      	ldr	r3, [pc, #124]	@ (8000300 <main+0x84>)
+ 8000282:	681b      	ldr	r3, [r3, #0]
+ 8000284:	4a1e      	ldr	r2, [pc, #120]	@ (8000300 <main+0x84>)
+ 8000286:	f043 0309 	orr.w	r3, r3, #9
+ 800028a:	6013      	str	r3, [r2, #0]
+    RCC_APB2ENR |= (1U << 14);
+ 800028c:	4b1d      	ldr	r3, [pc, #116]	@ (8000304 <main+0x88>)
+ 800028e:	681b      	ldr	r3, [r3, #0]
+ 8000290:	4a1c      	ldr	r2, [pc, #112]	@ (8000304 <main+0x88>)
+ 8000292:	f443 4380 	orr.w	r3, r3, #16384	@ 0x4000
+ 8000296:	6013      	str	r3, [r2, #0]
+
+    // Налаштування PD12-PD15 як виходи (Output, режим 01)
+    GPIO_MODER(GPIOD_BASE) &= ~((3U << 24) | (3U << 26) | (3U << 28) | (3U << 30));
+ 8000298:	4b1b      	ldr	r3, [pc, #108]	@ (8000308 <main+0x8c>)
+ 800029a:	681b      	ldr	r3, [r3, #0]
+ 800029c:	4a1a      	ldr	r2, [pc, #104]	@ (8000308 <main+0x8c>)
+ 800029e:	f023 437f 	bic.w	r3, r3, #4278190080	@ 0xff000000
+ 80002a2:	6013      	str	r3, [r2, #0]
+    GPIO_MODER(GPIOD_BASE) |= ((1U << 24) | (1U << 26) | (1U << 28) | (1U << 30));
+ 80002a4:	4b18      	ldr	r3, [pc, #96]	@ (8000308 <main+0x8c>)
+ 80002a6:	681b      	ldr	r3, [r3, #0]
+ 80002a8:	4a17      	ldr	r2, [pc, #92]	@ (8000308 <main+0x8c>)
+ 80002aa:	f043 43aa 	orr.w	r3, r3, #1426063360	@ 0x55000000
+ 80002ae:	6013      	str	r3, [r2, #0]
+
+    // Налаштування PA0 як вхід для кнопки (режим 00)
+    GPIO_MODER(GPIOA_BASE) &= ~(3U << 0);
+ 80002b0:	4b16      	ldr	r3, [pc, #88]	@ (800030c <main+0x90>)
+ 80002b2:	681b      	ldr	r3, [r3, #0]
+ 80002b4:	4a15      	ldr	r2, [pc, #84]	@ (800030c <main+0x90>)
+ 80002b6:	f023 0303 	bic.w	r3, r3, #3
+ 80002ba:	6013      	str	r3, [r2, #0]
+
+    // Зв'язуємо лінію EXTI0 з портом А (кнопка PA0) через системну конфігурацію
+    SYSCFG_EXTICR1 &= ~0xFU;
+ 80002bc:	4b14      	ldr	r3, [pc, #80]	@ (8000310 <main+0x94>)
+ 80002be:	681b      	ldr	r3, [r3, #0]
+ 80002c0:	4a13      	ldr	r2, [pc, #76]	@ (8000310 <main+0x94>)
+ 80002c2:	f023 030f 	bic.w	r3, r3, #15
+ 80002c6:	6013      	str	r3, [r2, #0]
+
+    // Налаштування лінії зовнішнього переривання EXTI0
+    EXTI_IMR  |= 1U;  // Дозволяємо переривання від лінії 0
+ 80002c8:	4b12      	ldr	r3, [pc, #72]	@ (8000314 <main+0x98>)
+ 80002ca:	681b      	ldr	r3, [r3, #0]
+ 80002cc:	4a11      	ldr	r2, [pc, #68]	@ (8000314 <main+0x98>)
+ 80002ce:	f043 0301 	orr.w	r3, r3, #1
+ 80002d2:	6013      	str	r3, [r2, #0]
+    EXTI_RTSR |= 1U;  // Спрацювання по натисканню (Rising edge)
+ 80002d4:	4b10      	ldr	r3, [pc, #64]	@ (8000318 <main+0x9c>)
+ 80002d6:	681b      	ldr	r3, [r3, #0]
+ 80002d8:	4a0f      	ldr	r2, [pc, #60]	@ (8000318 <main+0x9c>)
+ 80002da:	f043 0301 	orr.w	r3, r3, #1
+ 80002de:	6013      	str	r3, [r2, #0]
+    EXTI_FTSR &= ~1U; // Вимикаємо спрацювання по відпусканню
+ 80002e0:	4b0e      	ldr	r3, [pc, #56]	@ (800031c <main+0xa0>)
+ 80002e2:	681b      	ldr	r3, [r3, #0]
+ 80002e4:	4a0d      	ldr	r2, [pc, #52]	@ (800031c <main+0xa0>)
+ 80002e6:	f023 0301 	bic.w	r3, r3, #1
+ 80002ea:	6013      	str	r3, [r2, #0]
+    EXTI_PR    = 1U;  // Очищуємо початковий прапорець
+ 80002ec:	4b0c      	ldr	r3, [pc, #48]	@ (8000320 <main+0xa4>)
+ 80002ee:	2201      	movs	r2, #1
+ 80002f0:	601a      	str	r2, [r3, #0]
+
+    // Дозволяємо переривання EXTI0 (IRQ 6) на рівні процесора в NVIC
+    NVIC_ISER0 = (1U << 6);
+ 80002f2:	4b0c      	ldr	r3, [pc, #48]	@ (8000324 <main+0xa8>)
+ 80002f4:	2240      	movs	r2, #64	@ 0x40
+ 80002f6:	601a      	str	r2, [r3, #0]
+
+    // Початковий стан — все вимкнено
+    leds_off();
+ 80002f8:	f7ff ff66 	bl	80001c8 <leds_off>
+
+    while (1)
+    {
+        // Чекаємо на апаратне переривання в режимі енергозбереження
+        __asm volatile ("wfi");
+ 80002fc:	bf30      	wfi
+ 80002fe:	e7fd      	b.n	80002fc <main+0x80>
+ 8000300:	40023830 	.word	0x40023830
+ 8000304:	40023844 	.word	0x40023844
+ 8000308:	40020c00 	.word	0x40020c00
+ 800030c:	40020000 	.word	0x40020000
+ 8000310:	40013808 	.word	0x40013808
+ 8000314:	40013c00 	.word	0x40013c00
+ 8000318:	40013c08 	.word	0x40013c08
+ 800031c:	40013c0c 	.word	0x40013c0c
+ 8000320:	40013c14 	.word	0x40013c14
+ 8000324:	e000e100 	.word	0xe000e100
+
+08000328 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 8000328:	480d      	ldr	r0, [pc, #52]	@ (8000360 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 800032a:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 800032c:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000330:	480c      	ldr	r0, [pc, #48]	@ (8000364 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 8000332:	490d      	ldr	r1, [pc, #52]	@ (8000368 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 8000334:	4a0d      	ldr	r2, [pc, #52]	@ (800036c <LoopForever+0xe>)
+  movs r3, #0
+ 8000336:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000338:	e002      	b.n	8000340 <LoopCopyDataInit>
+
+0800033a <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 800033a:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 800033c:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 800033e:	3304      	adds	r3, #4
+
+08000340 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000340:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 8000342:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 8000344:	d3f9      	bcc.n	800033a <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 8000346:	4a0a      	ldr	r2, [pc, #40]	@ (8000370 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 8000348:	4c0a      	ldr	r4, [pc, #40]	@ (8000374 <LoopForever+0x16>)
+  movs r3, #0
+ 800034a:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 800034c:	e001      	b.n	8000352 <LoopFillZerobss>
+
+0800034e <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 800034e:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000350:	3204      	adds	r2, #4
+
+08000352 <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 8000352:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 8000354:	d3fb      	bcc.n	800034e <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 8000356:	f000 f811 	bl	800037c <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 800035a:	f7ff ff8f 	bl	800027c <main>
+
+0800035e <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 800035e:	e7fe      	b.n	800035e <LoopForever>
+  ldr   r0, =_estack
+ 8000360:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 8000364:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000368:	20000000 	.word	0x20000000
+  ldr r2, =_sidata
+ 800036c:	080003e4 	.word	0x080003e4
+  ldr r2, =_sbss
+ 8000370:	20000000 	.word	0x20000000
+  ldr r4, =_ebss
+ 8000374:	20000020 	.word	0x20000020
+
+08000378 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000378:	e7fe      	b.n	8000378 <ADC_IRQHandler>
+	...
+
+0800037c <__libc_init_array>:
+ 800037c:	b570      	push	{r4, r5, r6, lr}
+ 800037e:	4b0d      	ldr	r3, [pc, #52]	@ (80003b4 <__libc_init_array+0x38>)
+ 8000380:	4d0d      	ldr	r5, [pc, #52]	@ (80003b8 <__libc_init_array+0x3c>)
+ 8000382:	1b5b      	subs	r3, r3, r5
+ 8000384:	109c      	asrs	r4, r3, #2
+ 8000386:	2600      	movs	r6, #0
+ 8000388:	42a6      	cmp	r6, r4
+ 800038a:	d109      	bne.n	80003a0 <__libc_init_array+0x24>
+ 800038c:	f000 f81a 	bl	80003c4 <_init>
+ 8000390:	4d0a      	ldr	r5, [pc, #40]	@ (80003bc <__libc_init_array+0x40>)
+ 8000392:	4b0b      	ldr	r3, [pc, #44]	@ (80003c0 <__libc_init_array+0x44>)
+ 8000394:	1b5b      	subs	r3, r3, r5
+ 8000396:	109c      	asrs	r4, r3, #2
+ 8000398:	2600      	movs	r6, #0
+ 800039a:	42a6      	cmp	r6, r4
+ 800039c:	d105      	bne.n	80003aa <__libc_init_array+0x2e>
+ 800039e:	bd70      	pop	{r4, r5, r6, pc}
+ 80003a0:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80003a4:	4798      	blx	r3
+ 80003a6:	3601      	adds	r6, #1
+ 80003a8:	e7ee      	b.n	8000388 <__libc_init_array+0xc>
+ 80003aa:	f855 3b04 	ldr.w	r3, [r5], #4
+ 80003ae:	4798      	blx	r3
+ 80003b0:	3601      	adds	r6, #1
+ 80003b2:	e7f2      	b.n	800039a <__libc_init_array+0x1e>
+ 80003b4:	080003dc 	.word	0x080003dc
+ 80003b8:	080003dc 	.word	0x080003dc
+ 80003bc:	080003dc 	.word	0x080003dc
+ 80003c0:	080003e0 	.word	0x080003e0
+
+080003c4 <_init>:
+ 80003c4:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80003c6:	bf00      	nop
+ 80003c8:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80003ca:	bc08      	pop	{r3}
+ 80003cc:	469e      	mov	lr, r3
+ 80003ce:	4770      	bx	lr
+
+080003d0 <_fini>:
+ 80003d0:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80003d2:	bf00      	nop
+ 80003d4:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80003d6:	bc08      	pop	{r3}
+ 80003d8:	469e      	mov	lr, r3
+ 80003da:	4770      	bx	lr
